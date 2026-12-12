@@ -1,0 +1,4 @@
+# npm overrides added to the upstream app/package.json before the install: <package> <version range>
+# One line per package whose fixed version upstream has not taken yet. Drop a line once upstream's lock file has
+# that version (fetch-upstream.sh + the trivy gate show it).
+ws ^8.23.0

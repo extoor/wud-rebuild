@@ -1,0 +1,11 @@
+# node base image (Dockerfile FROM) and the GitHub Actions; new upstream WUD releases: .github/workflows/upstream.yml
+version: 2
+updates:
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
