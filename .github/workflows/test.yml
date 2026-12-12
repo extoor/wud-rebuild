@@ -47,8 +47,12 @@ jobs:
           fi
       - name: Runs read-only as 1000, /health answers, health check turns healthy
         run: |
-          # no Docker API here: the local watcher points at a closed port and only logs errors
+          # no Docker API here: the local watcher points at a closed port and only logs errors.
+          # WUD 9 refuses to start without an administrator: a throw-away one, password random for this run only.
+          WUD_AUTH_ADMIN_PASSWORD=$(openssl rand -hex 24)
+          export WUD_AUTH_ADMIN_PASSWORD
           docker run -d --name wud-test --read-only --user 1000:1000 --cap-drop ALL \
+            -e WUD_AUTH_ADMIN_USER=test -e WUD_AUTH_ADMIN_PASSWORD \
             --security-opt no-new-privileges --memory 512m --pids-limit 256 \
             --tmpfs /store:size=64m,uid=1000,gid=1000,mode=0700 --tmpfs /tmp:size=16m,uid=1000,gid=1000,mode=0700 \
             -e WUD_WATCHER_LOCAL_HOST=127.0.0.1 -e WUD_WATCHER_LOCAL_PORT=1 \
