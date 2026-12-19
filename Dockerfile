@@ -7,7 +7,7 @@
 # The build context is the repository root; the upstream sources are in ./src.
 
 # App build stage
-FROM docker.io/library/node:24.24.0-alpine3.25@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 AS app-build
+FROM docker.io/library/node:26.15.0-alpine3.25@sha256:df75aada7d777a1df91caffb68473c444bd6c9704280d878e6d66b4f638a58d3 AS app-build
 WORKDIR /home/node/app
 RUN apk add --no-cache python3 make g++
 COPY src/app/package*.json ./
@@ -39,7 +39,7 @@ RUN npm prune --omit=dev \
         \) -exec rm -f {} +
 
 # UI build stage
-FROM --platform=$BUILDPLATFORM docker.io/library/node:24.24.0-alpine3.25@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 AS ui-build
+FROM --platform=$BUILDPLATFORM docker.io/library/node:26.15.0-alpine3.25@sha256:df75aada7d777a1df91caffb68473c444bd6c9704280d878e6d66b4f638a58d3 AS ui-build
 WORKDIR /home/node/ui
 COPY src/ui/package*.json ./
 RUN npm ci --include=dev --omit=optional --no-audit --no-fund --no-update-notifier
@@ -47,7 +47,7 @@ COPY src/ui/ ./
 RUN npm run build
 
 # Release stage
-FROM docker.io/library/node:24.24.0-alpine3.25@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 AS release
+FROM docker.io/library/node:26.15.0-alpine3.25@sha256:df75aada7d777a1df91caffb68473c444bd6c9704280d878e6d66b4f638a58d3 AS release
 WORKDIR /home/node/app
 
 EXPOSE 3000
