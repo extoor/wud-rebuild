@@ -3,6 +3,14 @@
 One entry per image release tag (`<wud-version>-sec[-r<n>]`, see upstream.env); the top one must match upstream.env
 (checked by the checks workflow).
 
+## 9.12.0-sec
+
+2026-12-27
+
+- WUD 9.12.0 (getwud/wud, commit 49de2a5) on node 26.15.1 / Alpine 3.25, as upstream (9.12.0 needs Node 26).
+- SQLite through Node's own `node:sqlite`: no C++ build tools and no libstdc++ in the image any more.
+- npm override `ws` dropped: upstream has the fixed 8.23.1.
+
 ## 9.11.0-sec
 
 2026-12-20

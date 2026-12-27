@@ -24,7 +24,7 @@ packages).
 
 | | upstream `getwud/wud` | this image |
 |---|---|---|
-| base | node:24-alpine of the release day | current node:24 Alpine, pinned by digest, `apk upgrade` |
+| base | node:26-alpine of the release day | current node:26 Alpine, pinned by digest, `apk upgrade` |
 | npm dependencies | upstream lock file | plus the overrides of [overrides.txt](overrides.txt) (fixed versions) |
 | npm, npx, corepack, yarn | in the image | removed (only `node` runs) |
 | user | root | `node` (1000:1000), `/store` owned by it |

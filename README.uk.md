@@ -23,7 +23,7 @@ Alpine).
 
 | | апстрим `getwud/wud` | цей образ |
 |---|---|---|
-| база | node:24-alpine на день релізу | поточний node:24 Alpine, закріплений за digest, `apk upgrade` |
+| база | node:26-alpine на день релізу | поточний node:26 Alpine, закріплений за digest, `apk upgrade` |
 | залежності npm | lock-файл апстриму | плюс overrides з [overrides.txt](overrides.txt) (виправлені версії) |
 | npm, npx, corepack, yarn | в образі | видалені (запускається лише `node`) |
 | користувач | root | `node` (1000:1000), `/store` належить йому |

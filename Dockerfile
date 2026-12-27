@@ -1,15 +1,14 @@
 # WUD (What's up Docker, github.com/getwud/wud) built from the upstream release in ./src (fetch-upstream.sh), with the
 # same stages as upstream/Dockerfile and these changes, so the image has no known HIGH / CRITICAL vulnerability:
-#   - every stage on the current node:24 Alpine, pinned by digest (Dependabot proposes updates);
+#   - every stage on the current node:26 Alpine, pinned by digest (Dependabot proposes updates);
 #   - the app's npm dependencies get the overrides of overrides.txt (fixed versions upstream has not taken yet);
 #   - the release stage upgrades all Alpine packages and drops npm, npx, corepack and yarn (only `node` runs there);
 #   - it runs as the unprivileged user node (1000:1000), /store owned by it, so the root file system can be read-only.
 # The build context is the repository root; the upstream sources are in ./src.
 
 # App build stage
-FROM docker.io/library/node:24.24.0-alpine3.25@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 AS app-build
+FROM docker.io/library/node:26.15.1-alpine3.25@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS app-build
 WORKDIR /home/node/app
-RUN apk add --no-cache python3 make g++
 COPY src/app/package*.json ./
 COPY overrides.txt /tmp/overrides.txt
 # overrides first (package.json + lock file), then the same clean install as upstream
@@ -24,14 +23,14 @@ COPY src/app/ ./
 RUN cp /tmp/pkg/package.json /tmp/pkg/package-lock.json ./ \
     && npm run build
 RUN npm prune --omit=dev \
-    && find node_modules -path 'node_modules/better-sqlite3' -prune -o \
+    && find node_modules \
         -type d \( \
             -name '__tests__' -o -name '__mocks__' -o -name 'test' -o -name 'tests' \
             -o -name 'example' -o -name 'examples' -o -name 'docs' \
             -o -name '.github' -o -name '.vscode' -o -name '.idea' \
             -o -name 'coverage' -o -name '@types' \
         \) -prune -exec rm -rf {} + \
-    && find node_modules -path 'node_modules/better-sqlite3' -prune -o \
+    && find node_modules \
         -type f \( \
             -name '*.map' -o -name '*.d.ts' -o -name '*.d.mts' -o -name '*.d.cts' \
             -o -iname '*.md' -o -iname '*.markdown' -o -iname '*.mkd' \
@@ -39,15 +38,15 @@ RUN npm prune --omit=dev \
         \) -exec rm -f {} +
 
 # UI build stage
-FROM --platform=$BUILDPLATFORM docker.io/library/node:24.24.0-alpine3.25@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 AS ui-build
+FROM --platform=$BUILDPLATFORM docker.io/library/node:26.15.1-alpine3.25@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS ui-build
 WORKDIR /home/node/ui
 COPY src/ui/package*.json ./
-RUN npm ci --include=dev --omit=optional --no-audit --no-fund --no-update-notifier
+RUN npm ci --include=dev --no-audit --no-fund --no-update-notifier
 COPY src/ui/ ./
 RUN npm run build
 
 # Release stage
-FROM docker.io/library/node:24.24.0-alpine3.25@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 AS release
+FROM docker.io/library/node:26.15.1-alpine3.25@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS release
 WORKDIR /home/node/app
 
 EXPOSE 3000
@@ -64,7 +63,7 @@ HEALTHCHECK --interval=30s --timeout=5s CMD \
     esac
 
 RUN apk upgrade --no-cache \
-    && apk add --no-cache tzdata openssl curl bash libstdc++ \
+    && apk add --no-cache tzdata openssl curl bash \
     && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
         /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
         /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-* \
